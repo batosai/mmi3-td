@@ -4,6 +4,7 @@
  */
 
 export const controllers = {
+  Home: () => import('#controllers/home_controller'),
   Movies: () => import('#controllers/movies_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Reviews: () => import('#controllers/reviews_controller'),

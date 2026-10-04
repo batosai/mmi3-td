@@ -1,30 +1,43 @@
-export default function Home() {
+import MovieRail from '~/components/movie_rail'
+import { type Data } from '@generated/data'
+import { type InertiaProps } from '~/types'
+import { Link } from '@adonisjs/inertia/react'
+
+type MovieSummary = Data.Movie.Variants['toSummary']
+
+type PageProps = InertiaProps<{
+  featured: Data.Movie | null
+  popular: MovieSummary[]
+  newest: MovieSummary[]
+  topRated: MovieSummary[]
+}>
+
+export default function Home({ featured, popular, newest, topRated }: PageProps) {
   return (
     <>
-      <div className="hero">
-        <h1>It works — welcome to the power of a full-stack React app</h1>
-        <p>
-          Powered by Inertia and React, this setup blends server-driven routing with rich
-          client-side interactivity — seamless, fast, and cohesive.
-        </p>
-      </div>
+      {featured && (
+        <section className="featured">
+          {featured.backdropUrl && (
+            <img className="featured-backdrop" src={featured.backdropUrl} alt="" />
+          )}
 
-      <div className="cards">
-        <a href="https://docs.adonisjs.com/introduction" target="_blank" rel="noreferrer">
-          <h3>Official Docs &nbsp;›</h3>
-          <p>Comprehensive reference for building with AdonisJS</p>
-        </a>
+          <div className="featured-content">
+            <span className="eyebrow">À l&apos;affiche</span>
+            <h1>{featured.title}</h1>
+            <p className="featured-meta">
+              {featured.releaseYear ?? '—'} · {featured.voteAverage.toFixed(1)}/10
+            </p>
+            {featured.overview && <p className="featured-overview">{featured.overview}</p>}
+            <Link className="button" route="movies.show" routeParams={{ id: featured.id }}>
+              Découvrir le film
+            </Link>
+          </div>
+        </section>
+      )}
 
-        <a href="https://adocasts.com/" target="_blank" rel="noreferrer">
-          <h3>Adocasts &nbsp;›</h3>
-          <p>Guided video tutorials for everyday development</p>
-        </a>
-
-        <a href="https://discord.gg/vDcEjq6" target="_blank" rel="noreferrer">
-          <h3>Discord &nbsp;›</h3>
-          <p>Connect with developers building with AdonisJS every day</p>
-        </a>
-      </div>
+      <MovieRail title="Populaires en ce moment" movies={popular} />
+      <MovieRail title="Dernières sorties" movies={newest} />
+      <MovieRail title="Les mieux notés" movies={topRated} />
     </>
   )
 }
